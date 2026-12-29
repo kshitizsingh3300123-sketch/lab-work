@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sukoon Store</title>
+<meta name="claude:search" content="A calm demo online store, in the style of Flipkart or Amazon. Search, filter and sort products, view details, fill a cart and place a pretend order. Soft sage and blue-grey colours.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#2f3e3a;--mute:#66766f;--line:#dbe4df;--sage:#4f7d6c;--on:#fff;--t1:#dfece4;--t2:#e0eaf1;--t3:#ebe6f1;--t4:#f3ebdd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#18201e;--card:#212b28;--ink:#dfe8e4;--mute:#9db0a8;--line:#33413c;--sage:#8fc0ab;--on:#14201b;--t1:#2a3b32;--t2:#283540;--t3:#342f40;--t4:#3b3529}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#18201e;--card:#212b28;--ink:#dfe8e4;--mute:#9db0a8;--line:#33413c;--sage:#8fc0ab;--on:#14201b;--t1:#2a3b32;--t2:#283540;--t3:#342f40;--t4:#3b3529}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header,main{max-width:1100px;margin:auto;padding:16px}
+header{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+h1{font-size:1.6rem;color:var(--sage);margin-right:auto}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+button{cursor:pointer}
+.go{background:var(--sage);color:var(--on);border-color:var(--sage);font-weight:600}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+#q{flex:1 1 240px}
+.hero{background:var(--t1);border-radius:18px;padding:28px 22px;margin-bottom:18px}
+.hero h2{font-size:1.7rem;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.bar select{margin-left:auto}
+.bar [aria-pressed=true]{background:var(--sage);color:var(--on)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pic{font-size:3.6rem;text-align:center;border:0;padding:22px 0;width:100%}
+article h3{font-size:1rem}
+small{color:var(--mute)}
+article .go{margin-top:auto}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(440px,92vw);max-height:85vh}
+dialog::backdrop{background:#0006}
+.row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row span:first-child{flex:1}
+form{display:grid;gap:8px;margin-top:12px}
+.actions{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Working Project</h1>
+<input id="q" type="search" placeholder="Search products" aria-label="Search products">
+<button id="theme">Light / dark</button>
+<button id="open" class="go">Cart (0)</button>
+</header>
+<main>
+<section class="hero"><h2>Shop at your own pace</h2><p>Everyday things, free delivery above ₹999. This is a demo store, so no real money is charged.</p></section>
+<div class="bar" id="bar"><select id="sort" aria-label="Sort"><option value="">Recommended</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="rt">Top rated</option></select></div>
+<div id="grid"></div>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+const P=[
+['🎧','Wireless headphones','Electronics',1799,4.4,'Soft ear cushions and 30 hours of battery.'],
+['⌚','Smart watch','Electronics',2499,4.1,'Step, sleep and heart-rate tracking.'],
+['⌨️','Compact keyboard','Electronics',1299,4.3,'Quiet keys, good for late-night coding.'],
+['👟','Running shoes','Fashion',1599,4.2,'Light, breathable mesh with a cushioned sole.'],
+['🎒','College backpack','Fashion',899,4.5,'Fits a 15.6 inch laptop and your books.'],
+['🧥','Cotton hoodie','Fashion',999,4.0,'Relaxed fit, warm for winter mornings.'],
+['☕','Ceramic mug','Home',299,4.6,'Holds 350 ml.'],
+['🪴','Indoor plant','Home',449,4.3,'Low-care plant in a small pot.'],
+['💡','Study lamp','Home',749,4.4,'Three brightness levels, USB powered.'],
+['📘','Python for beginners','Books',399,4.7,'Simple lessons with practice questions.'],
+['📓','Notebook set','Books',249,4.5,'Five ruled notebooks.'],
+['🧮','Scientific calculator','Books',649,4.6,'For engineering maths.']
+].map((p,i)=>({i,e:p[0],n:p[1],c:p[2],p:p[3],r:p[4],d:p[5]}));
+const $=s=>document.querySelector(s),rs=n=>'₹'+n.toLocaleString('en-IN');
+let cart={},cat='All';
+try{cart=JSON.parse(localStorage.getItem('cart'))||{}}catch(e){}
+const tint=p=>`background:var(--t${p.i%4+1})`;
+function draw(){
+ const q=$('#q').value.trim().toLowerCase(),s=$('#sort').value;
+ let L=P.filter(p=>(cat=='All'||p.c==cat)&&(p.n+p.c).toLowerCase().includes(q));
+ if(s)L.sort((a,b)=>s=='lo'?a.p-b.p:s=='hi'?b.p-a.p:b.r-a.r);
+ $('#grid').innerHTML=L.map(p=>`<article><button class="pic" style="${tint(p)}" data-view="${p.i}" aria-label="View ${p.n}">${p.e}</button><h3>${p.n}</h3><small>★ ${p.r}</small><strong>${rs(p.p)}</strong><button class="go" data-add="${p.i}">Add to cart</button></article>`).join('')||'<p>No products match. Try a shorter word or choose All.</p>';
+}
+function count(){
+ $('#open').textContent=`Cart (${Object.values(cart).reduce((a,b)=>a+b,0)})`;
+ try{localStorage.setItem('cart',JSON.stringify(cart))}catch(e){}
+}
+const close='<button data-close>Close</button>';
+function show(h){$('#dlg').innerHTML=h;if(!$('#dlg').open)$('#dlg').showModal()}
+function showCart(){
+ const k=Object.keys(cart).filter(i=>P[i]);
+ const sub=k.reduce((a,i)=>a+P[i].p*cart[i],0),fee=sub&&sub<=999?49:0;
+ show(`<h2>Your cart</h2>`+(k.length?k.map(i=>`<div class="row"><span>${P[i].e} ${P[i].n}<br><small>${rs(P[i].p)}</small></span><button data-less="${i}" aria-label="Remove one">−</button>${cart[i]}<button data-add="${i}" data-stay aria-label="Add one">+</button></div>`).join('')+`<p>Delivery: ${fee?rs(fee):'Free'}</p><h3>Total: ${rs(sub+fee)}</h3><div class="actions">${close}<button class="go" data-checkout>Checkout</button></div>`:`<p>Your cart is empty. Add something from the store.</p><div class="actions">${close}</div>`));
+}
+function checkout(){
+ show(`<h2>Delivery details</h2><form id="f"><input required placeholder="Full name" aria-label="Full name"><input required placeholder="Address" aria-label="Address"><input required pattern="[0-9]{6}" placeholder="6-digit PIN code" aria-label="PIN code"><select aria-label="Payment"><option>Cash on delivery</option><option>UPI (demo)</option></select><button class="go">Place order</button></form><div class="actions">${close}</div>`);
+ $('#f').onsubmit=e=>{e.preventDefault();cart={};count();show(`<h2>Order placed</h2><p>This was a demo, so nothing will be shipped or charged.</p><div class="actions">${close}</div>`)};
+}
+['All',...new Set(P.map(p=>p.c))].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-pressed',c=='All');b.onclick=()=>{cat=c;document.querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()};$('#sort').before(b)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.add!==undefined){cart[d.add]=(cart[d.add]||0)+1;count();if('stay' in d)showCart();else if($('#dlg').open)showCart()}
+ if(d.less!==undefined){if(--cart[d.less]<1)delete cart[d.less];count();showCart()}
+ if(d.view!==undefined){const p=P[d.view];show(`<div class="pic" style="${tint(p)}">${p.e}</div><h2>${p.n}</h2><small>★ ${p.r} in ${p.c}</small><p>${p.d}</p><h3>${rs(p.p)}</h3><div class="actions">${close}<button class="go" data-add="${p.i}">Add to cart</button></div>`)}
+ if('checkout' in d)checkout();
+ if('close' in d)$('#dlg').close();
+});
+$('#q').oninput=$('#sort').onchange=draw;
+$('#open').onclick=showCart;
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+draw();count();
+</script>
+</body>
+</html>
